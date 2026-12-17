@@ -316,7 +316,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.35);bo
 .pnote{font-size:12px;color:var(--mute);margin:10px 0 0;text-align:center}
 </style>
 <div id="play" hidden>
-  <div class="ph"><h1>DMJ大忘年会</h1><span class="rd" id="pRound"></span><small style="color:var(--mute);font-size:10px">v1217-6</small><a class="btn" id="pHostLink" href="#host" hidden style="display:inline-grid;place-items:center;text-decoration:none;font-size:13px;min-height:36px">ホスト画面</a></div>
+  <div class="ph"><h1>DMJ大忘年会</h1><span class="rd" id="pRound"></span><small style="color:var(--mute);font-size:10px">v1218-3</small><a class="btn" id="pHostLink" href="#host" hidden style="display:inline-grid;place-items:center;text-decoration:none;font-size:13px;min-height:36px">ホスト画面</a></div>
   <div id="pBlock" class="joinbox" hidden><h2>参加できません</h2><p></p></div>
   <div id="pJoin" class="joinbox" hidden>
     <h2>ゲームに参加</h2>
@@ -334,8 +334,6 @@ input{font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.35);bo
     <p class="rot">スマホを横向きにすると、本物のルーレット台と同じ配置で賭けられます</p>
     <div class="pboard" id="pBoard" data-lay="v"></div>
     <div class="hist" id="pHist" style="margin-top:10px;flex-wrap:wrap"></div>
-    <p class="pnote">どこかのマスに隠しカードが潜んでいます（どこにあるかは秘密）。当たったマスにカードがあれば、めくれて効果が発動！3ゲームごとにボーナス倍率も！</p>
-    <p class="pnote">数字1つ 36倍戻し ／ 境目：2つの間 18倍・4つの角 9倍 ／ 右端：横1列 12倍・2列 6倍 ／ 2to1・ダズン 3倍 ／ 赤黒・偶奇・前後半 2倍（0は外側ベットの負け）</p>
   </div>
 </div>
 <div class="pf" id="pFoot" hidden><div class="in">
@@ -389,16 +387,15 @@ const EASY=[
   {id:'drag',name:'道連れハーフ',short:'道連れ',text:'このマスに賭けて当たった人全員、グラス半分一気！'},
   {id:'nominate',name:'指名ハーフ',short:'指名',text:'一番多く賭けていた人が、誰か1人を指名！指名された人はグラス半分一気！'},
   {id:'x2',name:'配当2倍',short:'2倍',text:'このマスの払い戻しチップが2倍になる！'},
-  {id:'pass',name:'右隣にパス',short:'パス',text:'もらえるはずの配当チップは、すべて右隣（次の番号）の人へ！'},
+  {id:'pass',name:'右隣にパス',short:'パス',text:'もらえるはずの配当チップは、すべて右隣（次の番号）の人へ！（0枚になる場合は1枚残る）'},
   {id:'plus5',name:'ボーナス＋5枚',short:'+5',text:'通常の配当に加えて、ボーナスチップ5枚獲得！'},
-  {id:'steal',name:'チップ強奪',short:'強奪',text:'当たった人は、いまチップが一番多い人から5枚奪える！'},
+  {id:'steal',name:'チップ強奪',short:'強奪',text:'当たった人は、いまチップが一番多い人から5枚奪える！（相手は最低1枚残る）'},
   {id:'king',name:'王様指令',short:'王様',text:'一番多く賭けていた人が王様！好きな2人を指名して、2人でグラス半分一気！'}];
 const HARD=[
   {id:'x3',name:'配当3倍',short:'3倍',text:'このマスの配当がさらに3倍！大当たり！'},
   {id:'reverse',name:'大逆転シャッフル',short:'逆転',text:'ハズレた人に賭けチップが返還！当たった人は祝杯としてグラス1杯一気！'},
   {id:'self',name:'自爆（祝杯）',short:'祝杯',text:'配当は通常通り。喜びの祝杯として自分でグラス1杯一気！'},
-  {id:'revo',name:'大革命',short:'革命',text:'チップ1位と最下位の持ちチップがまるごと入れ替わる！'},
-  {id:'gamble',name:'ダブルアップ勝負',short:'勝負',text:'配当が50%の確率で2倍、50%の確率でゼロ！'}];
+  {id:'revo',name:'大革命',short:'革命',text:'チップ1位と最下位の持ちチップがまるごと入れ替わる！（0枚になる場合は1枚残る）'}];
 const PEOPLE=['山下','田中','岡本','菊地','菅谷','花満','山本'];
 const NAMECARDS=PEOPLE.map((p,i)=>({id:'nm'+i,name:p+' 半分イッキ',short:p,person:p,text:p+'さん、グラス半分一気！'}));
 const CONAN={id:'conan',name:'山本名探偵コナン',short:'コナン',text:'真実はいつもひとつ！山本さんが名探偵になって、チップを一番持っている「犯人」を推理して指名！'};
@@ -481,7 +478,7 @@ function evText(e){
     case'x3':return {who:w.length?`${nm(w)} 大当たり！払い戻し3倍！`:none,cmd:'',ids:w};
     case'steal':{const p=e.p||[];return {who:p.length?p.map(([f,t,r])=>`${esc(nameOf(t))} が ${esc(nameOf(f))} から ${fmt(r)}枚 強奪！`).join('<br>'):w.length?`${nm(w)} は奪える相手がいませんでした`:none,cmd:'',ids:p.flatMap(x=>[x[0],x[1]])}}
     case'king':return {who:e.t?(e.fb?'誰も賭けていない → チップ1位の ':'')+`${esc(nameOf(e.t))} さんが王様！好きな2人を指名！`:none,cmd:e.t?'指名された2人はグラス半分一気！':'',ids:e.t?[e.t]:[]};
-    case'revo':{const v=e.sw;return {who:v?`1位 ${esc(nameOf(v[0]))}（${fmt(v[2])}枚）⇄ 最下位 ${esc(nameOf(v[1]))}（${fmt(v[3])}枚）`:'不発',cmd:v?'チップが入れ替わる！':'',ids:v?[v[0],v[1]]:[]}}
+    case'revo':{const v=e.sw;return {who:v?(v[4]?`1位だった ${esc(nameOf(v[0]))} → ${fmt(v[3])}枚<br>最下位だった ${esc(nameOf(v[1]))} → ${fmt(v[2])}枚`:`1位 ${esc(nameOf(v[0]))}（${fmt(v[2])}枚）⇄ 最下位 ${esc(nameOf(v[1]))}（${fmt(v[3])}枚）`):'不発',cmd:v?'チップが入れ替わる！':'',ids:v?[v[0],v[1]]:[]}}
     case'gamble':{const g=e.g||[];return {who:g.length?g.map(([id,ok])=>`${esc(nameOf(id))}：${ok?'<span class="plus">成功！配当2倍</span>':'<span class="minus">失敗…配当ゼロ</span>'}`).join('<br>'):none,cmd:'',ids:g.map(x=>x[0])}}
     case'reverse':{const r=e.r||[],dk=w.length?w:e.f?[e.f]:[];return {who:(r.length?`ハズレた ${nm(r)} に賭けチップ返還！`:'ハズレた人はいませんでした')+(dk.length?`<br>${w.length?'当たった':'チップ1位の'} ${nm(dk)} は祝杯！`:''),cmd:dk.length?'グラス1杯一気！':'',ids:[...r,...dk]}}
     case'self':return {who:w.length?nm(w):e.f?fbt(e.f):none,cmd:w.length||e.f?'祝杯！グラス1杯一気！':'',ids:w.length?w:e.f?[e.f]:[]};
@@ -779,7 +776,7 @@ async function settle(idx,num,frozen){
   winAreas.forEach(a=>{flipped[a]=cards[a];ev[a]={a,c:cards[a],w:[]}});
   const revA=winAreas.find(a=>flipped[a]==='reverse');
   const reverse=!!revA;
-  const order=seats.map(x=>x.id),gain={},bets={},amt={};
+  const order=seats.map(x=>x.id),gain={},bets={},amt={},xfer=new Set();
   const add=(id,v)=>gain[id]=(gain[id]||0)+v;
   frozen.forEach(s=>{
     let have=chipsOf(s.id),tot=0;
@@ -790,8 +787,8 @@ async function settle(idx,num,frozen){
           if(c==='x2')r*=2;else if(c==='x3')r*=3;else if(c==='plus5')r+=5;
           else if(c==='gamble'){const ok=Math.random()<.5;r=ok?r*2:0;(e.g=e.g||[]).push([s.id,ok])}
           else if(c==='steal'&&!(e.p||[]).some(x=>x[1]===s.id)){const others=order.filter(id=>id!==s.id).sort((x,y)=>chipsOf(y)-chipsOf(x));const top=others[0];
-            if(top&&chipsOf(top)>0){const n=Math.min(5,chipsOf(top));(e.p=e.p||[]).push([top,s.id,n]);add(top,-n);add(s.id,n)}}
-          else if(c==='pass'&&order.length>1){const to=order[(order.indexOf(s.id)+1)%order.length];(e.p=e.p||[]).push([s.id,to,r]);add(to,r);r=0}
+            if(top&&chipsOf(top)>1){const n=Math.min(5,chipsOf(top)-1);(e.p=e.p||[]).push([top,s.id,n]);add(top,-n);add(s.id,n);xfer.add(top)}}
+          else if(c==='pass'&&order.length>1){const to=order[(order.indexOf(s.id)+1)%order.length];(e.p=e.p||[]).push([s.id,to,r]);add(to,r);r=0;xfer.add(s.id)}
         }
         add(s.id,r);
       }else if(reverse){add(s.id,a);const e=ev[revA];if(!(e.r=e.r||[]).includes(s.id))e.r.push(s.id)}
@@ -808,8 +805,11 @@ async function settle(idx,num,frozen){
   const rv=Object.values(ev).find(e=>e.c==='revo');
   if(rv&&order.length>1){const cur=id=>chips[id]!=null?chips[id]:chipsOf(id);const srt=order.slice().sort((x,y)=>cur(y)-cur(x));
     const t=srt[0],b=srt[srt.length-1],ct=cur(t),cb=cur(b);
-    if(ct!==cb){rv.sw=[t,b,ct,cb];chips[t]=cb;chips[b]=ct;
+    if(ct!==cb){rv.sw=[t,b,ct,cb];chips[t]=cb;chips[b]=ct;xfer.add(t);xfer.add(b);
       [t,b].forEach(id=>{const bt=bets[id]||0;last[id]={bet:bt,ret:bt+(chips[id]-chipsOf(id))}})}}
+  // a transfer or swap never knocks anyone out: keep at least 1 chip
+  xfer.forEach(id=>{const v=chips[id]!=null?chips[id]:chipsOf(id);if(v<1){chips[id]=1;const bt=bets[id]||0;last[id]={bet:bt,ret:bt+(1-chipsOf(id))}}});
+  if(rv&&rv.sw){rv.sw[2]=chips[rv.sw[1]];rv.sw[3]=chips[rv.sw[0]];rv.sw.push(1)}
   const used={...(st.used||{})};
   Object.values(ev).forEach(e=>{if(e.c==='tanaka'&&e.w.length)used.tanaka=1});
   const nextCards=dealAll(used);
