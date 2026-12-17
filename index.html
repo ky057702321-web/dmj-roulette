@@ -272,7 +272,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.35);bo
 .pnote{font-size:12px;color:var(--mute);margin:10px 0 0;text-align:center}
 </style>
 <div id="play" hidden>
-  <div class="ph"><h1>DMJ大忘年会</h1><span class="rd" id="pRound"></span><a class="btn" id="pHostLink" href="#host" hidden style="display:inline-grid;place-items:center;text-decoration:none;font-size:13px;min-height:36px">ホスト画面</a></div>
+  <div class="ph"><h1>DMJ大忘年会</h1><span class="rd" id="pRound"></span><small style="color:var(--mute);font-size:10px">v1217-4</small><a class="btn" id="pHostLink" href="#host" hidden style="display:inline-grid;place-items:center;text-decoration:none;font-size:13px;min-height:36px">ホスト画面</a></div>
   <div id="pBlock" class="joinbox" hidden><h2>参加できません</h2><p></p></div>
   <div id="pJoin" class="joinbox" hidden>
     <h2>ゲームに参加</h2>
@@ -504,7 +504,7 @@ function phoneCells(){
 }
 const cellHTML=(c,extra)=>`<button class="c ${c.cls}" style="${c.st}" data-k="${c.k}" aria-label="${esc(label(c.k))}"><span class="nt">${c.t}</span>${extra}<span class="bx" hidden></span><span class="mx" hidden></span></button>`;
 $('hBoard').innerHTML=hostCells().map(c=>cellHTML(c,'<span class="mk"></span>')).join('');
-const isLand=()=>innerWidth>innerHeight&&innerHeight<700;
+const isLand=()=>{const w=document.documentElement.clientWidth||innerWidth,h=document.documentElement.clientHeight||innerHeight;return w>h&&h<700};
 function buildPBoard(){const b=$('pBoard'),land=isLand();b.dataset.lay=land?'h':'v';
   b.innerHTML=(land?hostCells():phoneCells()).map(c=>cellHTML(c,'<span class="amt" hidden></span>')).join('');}
 buildPBoard();
@@ -523,7 +523,11 @@ function addHS(b){b.insertAdjacentHTML('beforeend',INSIDE.map(k=>`<button class=
 function layoutHS(b){if(!b.offsetParent)return;b.querySelectorAll('.hs').forEach(h=>{const p=hsPos(b,h.dataset.k);if(p){h.style.left=p[0]+'px';h.style.top=p[1]+'px'}})}
 addHS($('hBoard'));addHS($('pBoard'));
 let lastLand=isLand();
-addEventListener('resize',()=>{const l=isLand();if(l===lastLand)return;lastLand=l;buildPBoard();addHS($('pBoard'));requestAnimationFrame(()=>{layoutHS($('pBoard'));if(mode==='play')renderPlay()})});
+function checkLand(){const l=isLand();if(l===lastLand)return;lastLand=l;buildPBoard();addHS($('pBoard'));requestAnimationFrame(()=>{layoutHS($('pBoard'));if(mode==='play')renderPlay()})}
+addEventListener('resize',checkLand);
+addEventListener('orientationchange',()=>{setTimeout(checkLand,150);setTimeout(checkLand,600)});
+try{matchMedia('(orientation: landscape)').addEventListener('change',()=>setTimeout(checkLand,100))}catch(e){}
+setInterval(checkLand,1000);
 const hsObs=new ResizeObserver(()=>{layoutHS($('hBoard'));layoutHS($('pBoard'))});
 hsObs.observe($('hBoard'));hsObs.observe($('pBoard'));
 
