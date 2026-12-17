@@ -131,6 +131,23 @@ input{font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.35);bo
 .spin{min-height:64px;padding:0 30px;border-radius:14px;font-family:var(--fd);font-weight:800;font-size:25px;letter-spacing:.12em}
 .pls{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));align-content:start;align-items:start;gap:6px}
 .pc{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0 8px;align-items:center;align-content:center;background:rgba(0,0,0,.28);border-radius:12px;padding:8px 10px}
+.pc{border:0;text-align:left;cursor:pointer;width:100%;color:inherit;font:inherit}
+.pc>*{min-width:0}
+.pc b{display:flex;align-items:center;gap:6px}
+.pc .endb{flex:none;font-style:normal;font-size:11px;font-weight:900;color:#fff;background:#6b1020;border-radius:6px;padding:1px 6px}
+.pc.out{opacity:.55}
+.pc span{overflow-wrap:anywhere}
+.panel li{flex-wrap:wrap}
+.panel li>.dot{flex:none!important}
+.panel li>.sn{flex:1 1 140px!important}
+.panel li>.adj{flex:none!important;flex-wrap:nowrap}
+.pc .nmx{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.panel .sn{flex:1 1 140px;display:flex;align-items:baseline;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.panel .sn em{font-style:normal;color:var(--gold2);font-family:var(--fn);font-weight:800}
+.panel .adj{display:flex;gap:6px;flex-wrap:wrap}
+.panel .adj .btn{min-height:40px;padding:0 12px;font-family:var(--fn)}
+.panel .adj .kick{font-family:var(--fb);opacity:.8}
+.panel li.flash{background:rgba(232,185,49,.25);border-radius:8px}
 .pc .rk{font-family:var(--fn);font-weight:800;font-variant-numeric:lining-nums;color:var(--gold2);font-size:18px;grid-row:1/3}
 .pc .dot{grid-row:1/3}
 .pc b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
@@ -188,6 +205,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.35);bo
     <div class="row"><label>初期チップ<input id="startChips" type="number" min="10" step="10" value="50" style="width:140px"></label>
       <button class="btn gold" id="newGame">新しいゲーム</button></div>
     <p>新しいゲームにすると、参加者はそのままで全員のチップが初期値に戻ります。</p>
+    <p>参加者のチップは、下の一覧の −10 ／ ＋10 ／ ＋50 で増減できます（大画面の参加者をタップしても開けます）。</p>
     <div class="row"><button class="btn" id="refill">0枚の人に初期チップを補充</button><button class="btn" id="kickAll">参加者を全員外す</button><button class="btn" id="unlock">スピン中のまま止まったら解除</button></div>
     <h2>参加者</h2>
     <ul id="setList"></ul>
@@ -229,10 +247,12 @@ input{font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.35);bo
   #pGame>.me b{font-size:14px}#pGame>.me .big{font-size:20px}
   #pGame>#pRes{top:76px;padding:6px 8px}#pRes .ball{width:40px;height:40px;font-size:17px}#pRes .msg{font-size:14px}#pRes .sub{font-size:11px}
   #pGame>#pZero{top:138px;font-size:12px;padding:6px}
-  #pBonus{margin:0!important;padding:4px 10px;font-size:13px}
+  #pBonus{margin:0!important;padding:4px 10px;font-size:13px;order:1}
+  #pBoard{order:2}#pCards{order:3}#pHist{order:4}#pGame>.pnote{order:5}
   .pf{left:0;right:auto;top:auto;bottom:0;width:226px;border-top:1px solid var(--gold);border-right:1px solid var(--gold);border-radius:0 14px 0 0;padding:8px}
   .pf .row{flex-wrap:wrap}.pf .chip{height:38px;font-size:13px;flex:1 1 40px}
-  .pf .row .btn{min-height:36px;font-size:10px;padding:0 3px;white-space:nowrap;letter-spacing:0}
+  .pf .row .btn{min-height:36px;font-size:13px;padding:0 3px;white-space:nowrap;letter-spacing:0}
+  .pf .lg{display:none}.pf .st{display:inline!important}
   .pcards,.pnote,#pHist{margin-top:4px}
 }
 .hs{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:0;padding:0;background:transparent;z-index:2;display:grid;place-items:center}
@@ -253,12 +273,36 @@ input{font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.35);bo
 .pboard .c.o{font-size:14px}
 .pboard .c .amt{position:absolute;right:3px;bottom:2px;font-size:11px;font-weight:900;background:var(--gold2);color:#2a1a00;border-radius:8px;padding:0 5px;line-height:16px}
 .pboard .c.sel{outline:2px solid var(--gold2);outline-offset:-2px}
+.chipm{position:absolute;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 var(--fn);font-variant-numeric:lining-nums;color:#fff;
+  border:3px dashed rgba(255,255,255,.92);box-shadow:0 0 0 1.5px rgba(0,0,0,.55),inset 0 0 0 3px rgba(0,0,0,.18),0 3px 5px rgba(0,0,0,.6);pointer-events:none;text-shadow:0 1px 1px rgba(0,0,0,.6)}
+.chipm.sm{font-size:10px}
+.chipm.k1{background:radial-gradient(circle,#5b8cf0 55%,#2f5fc8 56%)}
+.chipm.k5{background:radial-gradient(circle,#e85a5a 55%,#b52a2a 56%)}
+.chipm.k10{background:radial-gradient(circle,#3a3a3a 55%,#111 56%)}
+.chipm.k25{background:radial-gradient(circle,#9a60dc 55%,#6a2fb0 56%)}
+.pboard .c .amt.chipm{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-30%,-35%);padding:0;line-height:1;border-radius:50%;z-index:3;color:#fff;font-size:12px;border:3px dashed rgba(255,255,255,.92)}
+.pboard .c .amt.chipm.sm{font-size:10px}
+.pboard .c .amt.chipm.k1{background:radial-gradient(circle,#5b8cf0 55%,#2f5fc8 56%)}
+.pboard .c .amt.chipm.k5{background:radial-gradient(circle,#e85a5a 55%,#b52a2a 56%)}
+.pboard .c .amt.chipm.k10{background:radial-gradient(circle,#3a3a3a 55%,#111 56%)}
+.pboard .c .amt.chipm.k25{background:radial-gradient(circle,#9a60dc 55%,#6a2fb0 56%)}
+#pBoard[data-lay=h] .c .amt.chipm{font-size:10px;border-width:2.5px}
+.pboard .hs.on{z-index:6}
+.pboard .hs.on span.chipm{position:static;width:28px;height:28px;padding:0;border-radius:50%;border:3px dashed rgba(255,255,255,.92);font-size:12px;line-height:1}
+.pboard .hs.on span.chipm.k1{background:radial-gradient(circle,#5b8cf0 55%,#2f5fc8 56%)}
+.pboard .hs.on span.chipm.k5{background:radial-gradient(circle,#e85a5a 55%,#b52a2a 56%)}
+.pboard .hs.on span.chipm.k10{background:radial-gradient(circle,#3a3a3a 55%,#111 56%)}
+.pboard .hs.on span.chipm.k25{background:radial-gradient(circle,#9a60dc 55%,#6a2fb0 56%)}
+.pboard .hs.on span.chipm.sm{font-size:10px}
+#pBoard[data-lay=h] .chipm{width:24px;height:24px;font-size:10px;border-width:2.5px}
+#pBoard[data-lay=h] .hs.on span.chipm{width:24px;height:24px;font-size:10px;border-width:2.5px}
 .pf{position:fixed;left:0;right:0;bottom:0;background:rgba(4,30,19,.96);border-top:1px solid var(--gold);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
 .pf .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
 .pf .row{display:flex;gap:6px;align-items:center}
 .pf .row .btn{flex:1;padding:0 8px;font-size:14px}
 .chip{flex:1;height:46px;border-radius:999px;border:3px dashed rgba(255,255,255,.85);font-family:var(--fn);font-weight:800;font-variant-numeric:lining-nums;font-size:15px;color:#fff}
 .chip[data-v="1"]{background:#3b6fd6}.chip[data-v="5"]{background:#d23b3b}.chip[data-v="10"]{background:#222}.chip[data-v="25"]{background:#7b3fc4}
+.pf .st{display:none}
 .pz{background:rgba(200,16,46,.4);border:2px solid var(--gold2);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-weight:700;text-align:center}
 .rev{white-space:nowrap;min-height:34px;padding:0 10px;border-radius:8px;border:0;background:var(--red);color:#fff;font-weight:900;font-size:13px;grid-column:2/4;margin-top:4px}
 .last.on{background:var(--red);border-color:var(--gold2)}
@@ -272,7 +316,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.35);bo
 .pnote{font-size:12px;color:var(--mute);margin:10px 0 0;text-align:center}
 </style>
 <div id="play" hidden>
-  <div class="ph"><h1>DMJ大忘年会</h1><span class="rd" id="pRound"></span><small style="color:var(--mute);font-size:10px">v1217-4</small><a class="btn" id="pHostLink" href="#host" hidden style="display:inline-grid;place-items:center;text-decoration:none;font-size:13px;min-height:36px">ホスト画面</a></div>
+  <div class="ph"><h1>DMJ大忘年会</h1><span class="rd" id="pRound"></span><small style="color:var(--mute);font-size:10px">v1217-6</small><a class="btn" id="pHostLink" href="#host" hidden style="display:inline-grid;place-items:center;text-decoration:none;font-size:13px;min-height:36px">ホスト画面</a></div>
   <div id="pBlock" class="joinbox" hidden><h2>参加できません</h2><p></p></div>
   <div id="pJoin" class="joinbox" hidden>
     <h2>ゲームに参加</h2>
@@ -283,7 +327,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.35);bo
   <div id="pWait" class="joinbox" hidden><h2>まもなく開始</h2><p>主催者がゲームを始めるまでお待ちください。</p></div>
   <div id="pGame" hidden>
     <div class="me"><span class="dot" id="pDot">1</span><b id="pMe"></b><div class="big" id="pChips">0<small>使えるチップ</small></div><span id="pBetSum">ベット 0</span></div>
-    <div class="pz" id="pZero" hidden>チップが0枚になりました。ドリンクを半分飲んで、司会者に「復活」を押してもらおう！（10枚復活）</div>
+    <div class="pz" id="pZero" hidden>チップが0枚になったので、あなたのゲームは終了です。おつかれさまでした！</div>
     <div class="pr" id="pRes" aria-live="polite"><div class="ball" id="pBall">?</div><div><div class="msg" id="pMsg">ベットしてください</div><div class="sub" id="pSub">大画面でスピンされるまで、何度でも賭けられます</div></div></div>
     <div class="pcards" id="pCards" hidden><h3>今回めくれたカード <small>タップでもう一度見る</small></h3><div id="pCardList"></div></div>
     <div class="bonus" id="pBonus" style="margin-bottom:10px"></div>
@@ -296,7 +340,7 @@ input{font:inherit;font-size:16px;color:var(--ink);background:rgba(0,0,0,.35);bo
 </div>
 <div class="pf" id="pFoot" hidden><div class="in">
   <div class="row" id="pChipsSel"></div>
-  <div class="row"><button class="btn" id="pUndo">1つ戻す</button><button class="btn" id="pClear">全部取り消す</button><button class="btn" id="pRebet">前回と同じ</button></div>
+  <div class="row"><button class="btn" id="pUndo"><span class="lg">1つ戻す</span><span class="st">戻す</span></button><button class="btn" id="pClear"><span class="lg">全部取り消す</span><span class="st">全消し</span></button><button class="btn" id="pRebet"><span class="lg">前回と同じ</span><span class="st">前回</span></button></div>
 </div></div>
 
 <div class="pop" id="pop" hidden aria-live="assertive"><div class="popin">
@@ -637,10 +681,8 @@ function renderHost(){
   const betters=list.filter(p=>p.bet>0).length;
   $('hPlayers').innerHTML=list.length?list.map((p,i)=>{const ci=seatColor(p.id);
     const lastTxt=p.last?' ・前回 '+sgn(p.last.ret-p.last.bet):'';
-    const rv=(st.revives||{})[p.id]||0;
-    const extra=rv?` ・復活${rv}回`:'';
-    const revBtn=p.chips<=0&&!p.bet?`<button class="rev" data-rev="${esc(p.id)}" title="ドリンク半分飲んで復活">半分飲んで復活 +${REVIVE}</button>`:'';
-    return `<div class="pc${p.bet?' bet':''}"><span class="rk">${i+1}</span><span class="dot" style="background:${COLORS[ci%COLORS.length]}">${ci+1}</span><b>${esc(p.name)}</b><span><em>${fmt(p.chips)}</em>枚${p.bet?' ・ベット '+fmt(p.bet):''}${lastTxt}${extra}</span>${revBtn}</div>`}).join('')
+    const out=p.chips<=0&&!p.bet;
+    return `<button class="pc${p.bet?' bet':''}${out?' out':''}" data-pid="${esc(p.id)}" title="タップでチップを調整"><span class="rk">${i+1}</span><span class="dot" style="background:${COLORS[ci%COLORS.length]}">${ci+1}</span><b><i class="nmx">${esc(p.name)}</i>${out?'<i class="endb">終了</i>':''}</b><span><em>${fmt(p.chips)}</em>枚${p.bet?' ・ベット '+fmt(p.bet):''}${lastTxt}</span></button>`}).join('')
     :'<div class="empty">まだ誰も参加していません。右下のQRコードからスマホで参加してください。</div>';
   if(!animating){
     if(st.result==null){$('hMsg').textContent=list.length?`${list.length}人が参加中`:'参加者を待っています';}
@@ -786,16 +828,16 @@ $('lastBtn').addEventListener('click',async()=>{
   try{await writeState({...st,open,cards:st.cards&&Object.keys(st.cards).length?st.cards:dealAll()});
     if(open)showPop([{ar:'司会者からの合図',nm:'ラストゲーム！',tx:'全てのカードが表向きに。効果を見て、最後の勝負を！',who:'',cmd:''}])}catch(e){}
 });
-$('hPlayers').addEventListener('click',async e=>{
-  const id=e.target.dataset&&e.target.dataset.rev;if(!id||!st||animating)return;
-  const chips={...(st.chips||{})},revives={...(st.revives||{})};chips[id]=REVIVE;revives[id]=(revives[id]||0)+1;
-  try{await writeState({...st,chips,revives});
-    showPop([{ar:'復活ボタン',nm:'復活！',tx:`ドリンクを半分飲んで、チップ${REVIVE}枚で復活！`,who:esc(nameOf(id)),cmd:'グラス半分一気！'}])}catch(err){}
+$('hPlayers').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pid]');if(!b||!st)return;
+  if(st)$('startChips').value=st.start;renderSet();$('setOv').hidden=false;
+  const row=$('setList').querySelector(`li[data-row="${CSS.escape(b.dataset.pid)}"]`);if(row){row.scrollIntoView({block:'center'});row.classList.add('flash');setTimeout(()=>row.classList.remove('flash'),1500)}
 });
 
 /* settings */
 function renderSet(){
-  $('setList').innerHTML=seats.length?seats.map(s=>{const ci=seatColor(s.id);return `<li><span class="dot" style="background:${COLORS[ci%COLORS.length]}">${ci+1}</span><span>${esc(s.name||'名無し')}（${fmt(chipsOf(s.id))}枚）</span><button class="btn" data-kick="${esc(s.id)}">外す</button></li>`}).join(''):'<li class="empty">参加者はいません</li>';
+  $('setList').innerHTML=seats.length?seats.map(s=>{const ci=seatColor(s.id),id=esc(s.id);return `<li data-row="${id}"><span class="dot" style="background:${COLORS[ci%COLORS.length]}">${ci+1}</span><span class="sn">${esc(s.name||'名無し')}<em>${fmt(chipsOf(s.id))}枚</em></span>
+    <span class="adj"><button class="btn" data-adj="${id}" data-d="-10">−10</button><button class="btn" data-adj="${id}" data-d="10">＋10</button><button class="btn" data-adj="${id}" data-d="50">＋50</button><button class="btn kick" data-kick="${id}">外す</button></span></li>`}).join(''):'<li class="empty">参加者はいません</li>';
 }
 $('setBtn').addEventListener('click',()=>{if(st)$('startChips').value=st.start;renderSet();$('setOv').hidden=false});
 $('setClose').addEventListener('click',()=>$('setOv').hidden=true);
@@ -811,7 +853,11 @@ $('refill').addEventListener('click',async()=>{
   try{await writeState({...st,chips});toast(n+'人に補充しました')}catch(e){}
 });
 $('unlock').addEventListener('click',async()=>{if(st&&!animating){try{await writeState({...st,phase:'bet'});toast('解除しました')}catch(e){}}});
-$('setList').addEventListener('click',async e=>{const id=e.target.dataset.kick;if(!id)return;
+$('setList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.adj){if(!st||animating){toast('スピン中は変更できません');return}const id=b.dataset.adj,d=+b.dataset.d;
+    const chips={...(st.chips||{})};chips[id]=Math.max(0,chipsOf(id)+d);
+    try{await writeState({...st,chips});toast(`${nameOf(id)}：${fmt(chips[id])}枚`);renderSet()}catch(err){}return}
+  const id=b.dataset.kick;if(!id)return;
   try{await db.doc('seats/'+id).delete();toast('外しました')}catch(err){toast('外せませんでした')}});
 $('kickAll').addEventListener('click',async()=>{
   for(const s of seats){try{await db.doc('seats/'+s.id).delete()}catch(e){}}
@@ -819,7 +865,7 @@ $('kickAll').addEventListener('click',async()=>{
 });
 
 /* =================== PLAYER =================== */
-let myBets={},stack=[],lastBets=null,myRound=null,chip=5,myName='',joined=0,writing=false,dirty=false,readOnly=false;
+let myCol={},myBets={},stack=[],lastBets=null,myRound=null,chip=5,myName='',joined=0,writing=false,dirty=false,readOnly=false;
 try{myName=localStorage.getItem('roulette-name')||''}catch(e){}
 $('pName').value=myName;
 $('pChipsSel').innerHTML=[1,5,10,25].map(v=>`<button class="chip${v===chip?' on':''}" data-v="${v}">${v}</button>`).join('');
@@ -849,7 +895,7 @@ const canBet=()=>st&&st.phase==='bet'&&!readOnly;
 function placeP(k){
   if(!canBet()){toast(st&&st.phase==='spin'?'スピン中はベットできません':'今はベットできません');return}
   if(avail()<chip){toast('チップが足りません');return}
-  myBets[k]=(myBets[k]||0)+chip;stack.push([k,chip]);pushSeat();renderPlay();
+  myBets[k]=(myBets[k]||0)+chip;myCol[k]=chip;stack.push([k,chip]);pushSeat();renderPlay();
   if(navigator.vibrate)try{navigator.vibrate(10)}catch(e){}
 }
 $('pBoard').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)placeP(b.dataset.k)});
@@ -894,9 +940,11 @@ function renderPlay(){
     $('pMsg').innerHTML=`${n}（${colName(n)}）${l?' '+sgn(l.ret-l.bet):''}`;
     $('pSub').textContent='次のゲームのベット受付中';}
   else{$('pBall').className='ball';$('pBall').textContent='?';$('pMsg').textContent='ベットしてください';$('pSub').textContent='大画面でスピンされるまで、何度でも賭けられます';}
-  $('pBoard').querySelectorAll('.c').forEach(el=>{const a=myBets[el.dataset.k]||0,t=el.querySelector('.amt');
-    t.hidden=!a;t.textContent=fmt(a);el.classList.toggle('sel',!!a)});
-  $('pBoard').querySelectorAll('.hs').forEach(el=>{const a=myBets[el.dataset.k]||0;el.classList.toggle('on',!!a);el.querySelector('span').textContent=a?fmt(a):''});
+  const tier=(k,a)=>myCol[k]||(a>=25?25:a>=10?10:a>=5?5:1);
+  $('pBoard').querySelectorAll('.c').forEach(el=>{const k=el.dataset.k,a=myBets[k]||0,t=el.querySelector('.amt');
+    t.hidden=!a;t.textContent=fmt(a);t.className='amt chipm k'+tier(k,a)+(String(a).length>=3?' sm':'');el.classList.toggle('sel',!!a)});
+  $('pBoard').querySelectorAll('.hs').forEach(el=>{const k=el.dataset.k,a=myBets[k]||0,sp=el.querySelector('span');el.classList.toggle('on',!!a);
+    sp.textContent=a?fmt(a):'';sp.className=a?'chipm k'+tier(k,a)+(String(a).length>=3?' sm':''):''});
   $('pHist').innerHTML=histHTML(20);
   renderInfo($('pBonus'),$('pBoard'));
   const its=st.phase==='bet'?evItems(st):[];
